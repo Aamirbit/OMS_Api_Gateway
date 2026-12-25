@@ -1,0 +1,74 @@
+spring:
+    application:
+        name: microservice-oms-apigateway
+    cloud:
+        gateway:
+            routes:
+                - id: order-create
+                  uri: lb://microservice-oms-order
+                  predicates:
+                    - Path=/api/v1/orders
+                    - Method=POST
+                  filters:
+                    - StripPrefix=2
+                    - PrefixPath=/api
+
+                - id: order-read
+                  uri: lb://microservice-oms-order
+                  predicates:
+                    - Path=/api/v1/orders,/api/v1/orders/{id}
+                    - Method=GET
+                  filters:
+                    - StripPrefix=2
+                    - PrefixPath=/api
+
+                - id: order-update
+                  uri: lb://microservice-oms-order
+                  predicates:
+                    - Path=/api/v1/orders/{id}
+                    - Method=PUT
+                  filters:
+                    - StripPrefix=2
+                    - PrefixPath=/api
+
+                - id: order-delete
+                  uri: lb://microservice-oms-order
+                  predicates:
+                    - Path=/api/v1/orders/{id}
+                    - Method=DELETE
+                  filters:
+                    - StripPrefix=2
+                    - PrefixPath=/api
+
+                - id: payment-create
+                  uri: lb://microservice-oms-payment
+                  predicates:
+                    - Path=/api/v1/payments
+                    - Method=POST
+                  filters:
+                    - StripPrefix=2
+                    - PrefixPath=/api
+
+                - id: payment-read
+                  uri: lb://microservice-oms-payment
+                  predicates:
+                    - Path=/api/v1/payments/{paymentId},/api/v1/payments/order/{orderId},/api/v1/payments/order/{orderId}/status
+                    - Method=GET
+                  filters:
+                    - StripPrefix=2
+                    - PrefixPath=/api
+server:
+    port: 9019
+
+management:
+    server:
+        port: ${MANAGEMENT_SERVER_PORT:9020}
+    endpoints:
+        web:
+            exposure:
+                include: health
+
+eureka:
+    client:
+        service-url:
+            defaultZone: http://localhost:9016/eureka
